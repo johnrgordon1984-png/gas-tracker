@@ -5,7 +5,7 @@ import { readFile, writeFile } from "node:fs/promises";
 const OUT = new URL("../site/data.json", import.meta.url);
 const BASE = process.env.FRED_BASE || "https://api.stlouisfed.org/fred";
 const KEY = process.env.FRED_API_KEY;
-const IDS = { R: "GASREGW", G: "GASREGGCW", DS: "GASDESW", P: "GASPRMW", M: "GASMIDW" };
+const IDS = { R: "GASREGGCW", G: "GASREGW", DS: "GASDESGCW", P: "GASPRMGCW", M: "GASMIDGCW" };
 
 if (!KEY) {
   console.error("FRED_API_KEY is not set. Add it as a repository secret.");
@@ -28,7 +28,7 @@ async function get(path, params) {
   throw new Error(`FRED ${path} for ${params.series_id} failed: ${why}`);
 }
 
-const out = {};
+const out = { region: "gulf" };
 for (const [k, id] of Object.entries(IDS)) {
   const j = await get("series/observations", { series_id: id });
   const rows = j.observations.filter((o) => Number(o.value) > 0).map((o) => `${o.date},${o.value}`);

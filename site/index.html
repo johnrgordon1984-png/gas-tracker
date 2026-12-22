@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gas Price Tracker</title>
-<meta name="description" content="U.S. gas prices from EIA data on FRED, with trip, budget and EV tools.">
+<meta name="description" content="Louisiana-area (Gulf Coast) gas prices from EIA data on FRED, with trip, budget and EV tools.">
 <meta name="theme-color" content="#0f1124">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Gas Prices">
@@ -63,7 +63,7 @@ h1{font:600 clamp(28px,3.6vw,44px)/1.08 "Space Grotesk",sans-serif;letter-spacin
 .pills span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:5px 12px;font-size:13.5px;font-variant-numeric:tabular-nums;backdrop-filter:blur(6px)}
 .pills b{font-weight:600}
 .refrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
-.btn{font:600 15px Inter,sans-serif;border:1.5px solid currentColor;background:transparent;color:inherit;border-radius:99px;padding:10px 18px;min-height:44px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.btn{text-decoration:none;font:600 15px Inter,sans-serif;border:1.5px solid currentColor;background:transparent;color:inherit;border-radius:99px;padding:10px 18px;min-height:44px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
 .btn.solid{background:#fff;color:#1e3a8a;border-color:#fff}
 .btn:hover{filter:brightness(1.08)}.btn:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
 .btn:disabled{opacity:.55;cursor:default}
@@ -75,12 +75,13 @@ h1{font:600 clamp(28px,3.6vw,44px)/1.08 "Space Grotesk",sans-serif;letter-spacin
 <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
 <header class="strip pad"><div class="aur" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="wrap">
  <div class="top">
-  <div><p class="kick">U.S. regular gasoline · national weekly average, all formulations</p><h1 id="finding">Gas price tracker</h1></div>
+  <div><p class="kick">Louisiana and the Gulf Coast · regular gasoline, weekly average</p><h1 id="finding">Gas price tracker</h1></div>
   <div class="big"><div class="rate" id="rate">–</div><div class="asof" id="asof"></div></div>
  </div>
  <div class="pills" id="pills"></div>
  <div class="refrow">
   <button class="btn solid" id="refresh" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Check for new prices</span></button>
+  <a class="btn" href="https://gasprices.aaa.com/?state=LA" target="_blank" rel="noopener">Today’s Louisiana average (AAA)</a>
   <span class="status" id="status">Checking for saved data…</span>
  </div>
 </div></header>
@@ -107,14 +108,14 @@ svg text{font:13px Inter,sans-serif;fill:var(--mut)}
  <div class="bar">
   <div class="seg" id="ranges" role="group" aria-label="Time range"></div>
   <div class="tog">
-   <button class="chip" id="tG" aria-pressed="true"><i style="background:var(--gc)"></i>Gulf Coast</button>
+   <button class="chip" id="tG" aria-pressed="true"><i style="background:var(--gc)"></i>National</button>
    <button class="chip" id="tDS" aria-pressed="false"><i style="background:var(--ds)"></i>Diesel</button>
    <button class="chip" id="tP" aria-pressed="false"><i style="background:var(--pr)"></i>Premium</button>
    <button class="chip" id="tM" aria-pressed="false"><i style="background:var(--md)"></i>Midgrade</button>
    <button class="chip" id="tA" aria-pressed="false"><i style="background:var(--co);opacity:.55"></i>8-week average</button>
   </div>
  </div>
- <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Weekly U.S. average price of regular gasoline"></svg><div class="tip" id="tip"></div></div>
+ <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Weekly Gulf Coast average price of regular gasoline"></svg><div class="tip" id="tip"></div></div>
 
 <style>
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-block:22px 10px}
@@ -141,7 +142,7 @@ input[type=number],select,input[type=text]{font:600 16px Inter,sans-serif;paddin
  <section class="grid">
   <div class="panel">
    <h2>What a fill-up costs</h2>
-   <p class="sub">At this week’s national price. Touch the chart to price any week.</p>
+   <p class="sub">At this week’s Gulf Coast price. Touch the chart to price any week.</p>
    <div class="num gnum" id="fill">–</div>
    <label class="f" for="tank">Gallons per fill-up</label>
    <div class="inrow"><input type="range" id="tankR" min="5" max="40" step="0.5" value="15" aria-label="Gallons per fill-up slider"><input type="number" id="tank" min="1" max="200" step="0.5" value="15"></div>
@@ -156,8 +157,8 @@ input[type=number],select,input[type=text]{font:600 16px Inter,sans-serif;paddin
    <div class="rows" id="chgRows"></div>
   </div>
   <div class="panel">
-   <h2>Regional and fuel gaps</h2>
-   <p class="sub">Gulf Coast (PADD 3: LA, TX, MS, AL, AR, NM) and other fuels against the national regular price</p>
+   <h2>National and fuel gaps</h2>
+   <p class="sub">National average and other fuels against Gulf Coast regular (LA, TX, MS, AL, AR, NM)</p>
    <div class="num" id="gcNum">–</div>
    <div class="rows" id="gapRows"></div>
   </div>
@@ -215,7 +216,7 @@ table.t th:first-child,table.t td:first-child{text-align:left}
    <div class="form">
     <div><label for="tMiles">Distance one way (miles)</label><input type="number" id="tMiles" min="0" step="1"></div>
     <div><label for="tMpg">Vehicle MPG</label><input type="number" id="tMpg" min="1" step="0.5"></div>
-    <div><label for="tBasis">Price basis</label><select id="tBasis"><option value="R">National regular</option><option value="G">Gulf Coast regular</option><option value="P">National premium</option><option value="DS">National diesel</option></select></div>
+    <div><label for="tBasis">Price basis</label><select id="tBasis"><option value="R">Gulf Coast regular</option><option value="G">National regular</option><option value="P">Gulf Coast premium</option><option value="DS">Gulf Coast diesel</option></select></div>
     <div><label for="tPrice">Price ($/gal)</label><input type="number" id="tPrice" min="0" step="0.01"></div>
     <div><label for="tPpl">People splitting the cost</label><input type="number" id="tPpl" min="1" step="1"></div>
     <label class="ck full"><input type="checkbox" id="tRound">Round trip</label>
@@ -226,7 +227,7 @@ table.t th:first-child,table.t td:first-child{text-align:left}
 
   <div class="tp" data-p="budget" hidden>
    <div class="form">
-    <div class="full"><label for="bBasis">Prices to use</label><select id="bBasis"><option value="N">National averages</option><option value="G">Gulf Coast (regional gap applied)</option></select></div>
+    <div class="full"><label for="bBasis">Prices to use</label><select id="bBasis"><option value="N">Gulf Coast averages</option><option value="G">National (regional gap applied)</option></select></div>
     <div class="full" id="vehs"></div>
     <p class="note full">Leave miles at 0 to skip a vehicle.</p>
    </div>
@@ -256,7 +257,7 @@ table.t th:first-child,table.t td:first-child{text-align:left}
  </section>
 
  <div class="foot">
-  <span>Source: U.S. Energy Information Administration weekly retail price survey via <a href="https://fred.stlouisfed.org/series/GASREGW">FRED</a> (GASREGW, GASREGGCW, GASDESW, GASPRMW, GASMIDW). Prices are sampled Monday morning, include all taxes, and are averages across stations, so your local pump price will differ. EIA publishes the national figure on Monday evening; FRED usually posts it Tuesday morning. <span id="foot2"></span></span>
+  <span>Source: U.S. Energy Information Administration weekly retail price survey via <a href="https://fred.stlouisfed.org/series/GASREGGCW">FRED</a> (GASREGGCW, GASREGW, GASDESGCW, GASPRMGCW, GASMIDGCW). EIA has no weekly Louisiana-only price, so this uses its Gulf Coast region. Prices are sampled Monday morning, include all taxes, and are averages across stations, so your local pump price will differ. EIA publishes on Monday evening; FRED usually posts it Tuesday morning. <span id="foot2"></span></span>
   <button class="btn" id="dl" type="button" hidden>Download CSV</button>
  </div>
 </div></main>
@@ -265,9 +266,7 @@ table.t th:first-child,table.t td:first-child{text-align:left}
 {
 const R_SNAP="2024-11-11,3.052;2024-11-18,3.046;2024-11-25,3.044;2024-12-02,3.034;2024-12-09,3.008;2024-12-16,3.016;2024-12-23,3.024;2024-12-30,3.006;2025-01-06,3.047;2025-01-13,3.043;2025-01-20,3.109;2025-01-27,3.103;2025-02-03,3.082;2025-02-10,3.128;2025-02-17,3.148;2025-02-24,3.125;2025-03-03,3.078;2025-03-10,3.069;2025-03-17,3.058;2025-03-24,3.115;2025-03-31,3.162;2025-04-07,3.243;2025-04-14,3.168;2025-04-21,3.141;2025-04-28,3.133;2025-05-05,3.147;2025-05-12,3.120;2025-05-19,3.173;2025-05-26,3.160;2025-06-02,3.127;2025-06-09,3.108;2025-06-16,3.139;2025-06-23,3.213;2025-06-30,3.164;2025-07-07,3.125;2025-07-14,3.130;2025-07-21,3.121;2025-07-28,3.123;2025-08-04,3.140;2025-08-11,3.118;2025-08-18,3.125;2025-08-25,3.147;2025-09-01,3.177;2025-09-08,3.192;2025-09-15,3.168;2025-09-22,3.173;2025-09-29,3.118;2025-10-06,3.124;2025-10-13,3.061;2025-10-20,3.019;2025-10-27,3.035;2025-11-03,3.019;2025-11-10,3.056;2025-11-17,3.062;2025-11-24,3.061;2025-12-01,2.985;2025-12-08,2.940;2025-12-15,2.895;2025-12-22,2.841;2025-12-29,2.811;2026-01-05,2.796;2026-01-12,2.779;2026-01-19,2.806;2026-01-26,2.853;2026-02-02,2.867;2026-02-09,2.902;2026-02-16,2.924;2026-02-23,2.937;2026-03-02,3.015;2026-03-09,3.502;2026-03-16,3.720;2026-03-23,3.961;2026-03-30,3.990;2026-04-06,4.120;2026-04-13,4.123;2026-04-20,4.044;2026-04-27,4.123;2026-05-04,4.452;2026-05-11,4.500;2026-05-18,4.490;2026-05-25,4.475;2026-06-01,4.305;2026-06-08,4.146;2026-06-15,4.052;2026-06-22,3.914;2026-06-29,3.831;2026-07-06,3.777;2026-07-13,3.855;2026-07-20,4.001;2026-07-27,4.096;2026-08-03,4.079;2026-08-10,4.006;2026-08-17,4.049;2026-08-24,4.085;2026-08-31,4.071;2026-09-07,4.157;2026-09-14,4.319;2026-09-21,4.478;2026-09-28,4.465;2026-10-05,4.354;2026-10-12,4.331;2026-10-19,4.284;2026-10-26,4.269;2026-11-02,4.153;2026-11-09,3.995;2026-11-16,3.805;2026-11-23,3.642;2026-11-30,3.505;2026-12-07,3.464;2026-12-14,3.393";
 const G_SNAP="2.630,2.629,2.635,2.581,2.603,2.562,2.647,2.613,2.655,2.665,2.691,2.696,2.709,2.692,2.740,2.704,2.636,2.680,2.629,2.740,2.730,2.841,2.747,2.684,2.686,2.722,2.692,2.786,2.726,2.702,2.716,2.735,2.844,2.739,2.685,2.738,2.739,2.748,2.731,2.680,2.745,2.694,2.765,2.733,2.774,2.716,2.672,2.719,2.623,2.556,2.580,2.511,2.599,2.600,2.643,2.551,2.493,2.492,2.443,2.390,2.372,2.375,2.397,2.455,2.444,2.476,2.482,2.532,2.644,3.109,3.412,3.604,3.590,3.787,3.741,3.617,3.675,3.902,3.953,3.951,3.989,3.804,3.643,3.521,3.437,3.321,3.343,3.423,3.588,3.690,3.604,3.543,3.622,3.638,3.618,3.685,3.852,3.972,3.924,3.911,3.851,3.784,3.702,3.636,3.481,3.293,3.125,3.065,3.003";
-const DS_SNAP="3.521,3.491,3.539,3.540,3.458,3.494,3.476,3.503,3.561,3.602,3.715,3.659,3.660,3.665,3.677,3.697,3.635,3.582,3.549,3.567,3.592,3.639,3.579,3.534,3.514,3.497,3.476,3.536,3.487,3.451,3.471,3.571,3.775,3.727,3.739,3.758,3.812,3.805,3.800,3.754,3.713,3.708,3.734,3.766,3.739,3.749,3.754,3.711,3.665,3.620,3.718,3.753,3.837,3.868,3.831,3.758,3.665,3.607,3.544,3.500,3.477,3.459,3.530,3.624,3.681,3.688,3.711,3.809,3.897,4.859,5.071,5.375,5.401,5.643,5.608,5.403,5.351,5.640,5.639,5.596,5.523,5.350,5.210,5.059,4.832,4.668,4.578,4.796,5.134,5.313,5.348,5.257,5.454,5.652,5.599,5.967,6.285,6.529,6.382,6.199,6.179,6.276,6.352,6.292,6.127,5.937,5.695,5.474,5.286,5.015";
-const IDS={R:"GASREGW",G:"GASREGGCW",DS:"GASDESW",P:"GASPRMW",M:"GASMIDW"};
-const NAMES={R:"National regular",G:"Gulf Coast",DS:"Diesel",P:"Premium",M:"Midgrade"};
+const NAMES={R:"Gulf Coast regular",G:"National",DS:"Diesel",P:"Premium",M:"Midgrade"};
 const COL={R:"var(--co)",G:"var(--gc)",DS:"var(--ds)",P:"var(--pr)",M:"var(--md)"};
 const $=id=>document.getElementById(id);
 const MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -286,7 +285,7 @@ const ser=r=>r.map(x=>x.join(",")).join(";");
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
 let D={R:parse(R_SNAP),G:[],DS:[],P:[],M:[]},meta={updated:"Dec 15, 2026 9:03 AM CST",fetchedAt:0,src:"snapshot"};
-{const g=G_SNAP.split(",").map(Number),d=DS_SNAP.split(",").map(Number);D.G=g.map((v,i)=>[D.R[i][0],v]);D.DS=d.map((v,i)=>[D.R[i][0],v]);}
+{const g=G_SNAP.split(",").map(Number),n=D.R.slice(0,g.length);D.G=n;D.R=n.map((r,i)=>[r[0],g[i]]);}
 let st={range:ls.get("gas-range")||"1Y",G:true,DS:false,P:false,M:false,A:false,tank:+(ls.get("gas-tank")||15)};
 const RANGES=[["3M",3],["6M",6],["1Y",12],["2Y",24],["5Y",60],["10Y",120],["All",0]];
 const KEYS=["G","DS","P","M"];
@@ -322,7 +321,7 @@ function header(){
  $("rate").innerHTML=p3(L[1])+"<small>/gal</small>";
  const w1=v.at(-2);$("asof").innerHTML="";const a=document.createElement("span");a.textContent="week of "+fd(L[0],true);const ch=document.createElement("span");ch.className="chg";ch.textContent=sgc(L[1]-w1[1])+" in a week";$("asof").append(a,ch);
  const yr=at(v,startFor("1Y")),pills=[];
- const g=latest("G");if(g)pills.push(["Gulf Coast",p3(g[1])+(g[0]!==L[0]?" ("+fd(g[0])+")":"")]);
+ const g=latest("G");if(g)pills.push(["National",p3(g[1])+(g[0]!==L[0]?" ("+fd(g[0])+")":"")]);
  const d=latest("DS");if(d)pills.push(["Diesel",p3(d[1])]);
  const p=latest("P");if(p)pills.push(["Premium",p3(p[1])]);
  if(yr&&avail("1Y"))pills.push(["A year ago",p3(yr[1])+" ("+sgc(L[1]-yr[1])+")"]);
@@ -340,7 +339,7 @@ function panels(){
   ["At the "+st.range+" low ("+p3(lo[1])+", "+fd(lo[0])+")",usd2(lo[1]*T)],
   yr?["A year ago ("+p3(yr[1])+")",usd2(yr[1]*T)]:null,
   ["Each 10¢ per gallon","≈ "+usd2(.1*T)+" a tank"],
-  D.G.length?["Same tank at the Gulf Coast average",usd2(latest("G")[1]*T)]:null]);
+  D.G.length?["Same tank at the national average",usd2(latest("G")[1]*T)]:null]);
  const below=rows.filter(r=>r[1]<L[1]).length,pct=Math.round(below/rows.length*100);
  $("pct").textContent=pct+"%";
  $("rangeSub").textContent="Share of weeks in the last "+st.range+" with a lower price than this week";
@@ -352,7 +351,7 @@ function panels(){
  const g=latest("G");
  if(g){const n=at(v,g[0]),gap=g[1]-n[1],gr=vis("G",s),gaps=gr.map(r=>{const x=at(rows,r[0]);return x&&x[0]===r[0]?r[1]-x[1]:null}).filter(x=>x!==null),av=gaps.reduce((a,b)=>a+b,0)/(gaps.length||1);
   $("gcNum").textContent=p3(g[1]);
-  const out=[["Gulf Coast vs national ("+fd(g[0])+")",sgc(gap),gap<0?"down":"up"],["Average gap, last "+st.range,sgc(av)],["Gulf Coast saves per "+T+"-gal tank",usd2(-gap*T)]];
+  const out=[["National vs Gulf Coast ("+fd(g[0])+")",sgc(gap)],["Average gap, last "+st.range,sgc(av)],["Gulf Coast saves per "+T+"-gal tank",usd2(gap*T)]];
   const d=latest("DS");if(d){const n2=at(v,d[0]),dsp=d[1]-n2[1],dr=vis("DS",s).map(r=>{const x=at(rows,r[0]);return x&&x[0]===r[0]?r[1]-x[1]:null}).filter(x=>x!==null),dav=dr.reduce((a,b)=>a+b,0)/(dr.length||1);out.push(["Diesel over regular",sgc(dsp)],["Diesel premium, "+st.range+" average",sgc(dav)])}
   const p=latest("P");if(p)out.push(["Premium over regular",sgc(p[1]-at(v,p[0])[1])]);
   const m=latest("M");if(m)out.push(["Midgrade over regular",sgc(m[1]-at(v,m[0])[1])]);
@@ -379,11 +378,11 @@ function draw(){
  ticks.forEach((t,i)=>{if(i%skip)return;const x=m.l+(t.getTime()-t0)/(t1-t0)*(W-m.l-m.r);const lab=every>=12?t.getFullYear():(t.getMonth()===0?MO[0]+" "+String(t.getFullYear()).slice(2):MO[t.getMonth()]);o+='<line x1="'+x+'" x2="'+x+'" y1="'+(H-m.b)+'" y2="'+(H-m.b+4)+'" stroke="var(--line)"/><text x="'+x+'" y="'+(H-9)+'" text-anchor="middle">'+lab+'</text>'});
  const path=rows=>rows.map((r,i)=>(i?"L":"M")+X(r[0]).toFixed(1)+" "+Y(r[1]).toFixed(1)).join("");
  const ends=[];
- for(const [k,rows] of ov){if(!rows.length)continue;o+='<path d="'+path(rows)+'" fill="none" stroke="'+COL[k]+'" stroke-width="1.8" stroke-linejoin="round"/>';ends.push([k==="G"?"Gulf":NAMES[k],rows.at(-1)[1],COL[k]])}
+ for(const [k,rows] of ov){if(!rows.length)continue;o+='<path d="'+path(rows)+'" fill="none" stroke="'+COL[k]+'" stroke-width="1.8" stroke-linejoin="round"/>';ends.push([k==="G"?"U.S.":NAMES[k],rows.at(-1)[1],COL[k]])}
  o+='<path d="'+path(R)+" L"+X(R.at(-1)[0])+" "+(H-m.b)+" L"+X(R[0][0])+" "+(H-m.b)+' Z" fill="url(#ga)"/>';
  if(A.length)o+='<path d="'+path(A)+'" fill="none" stroke="var(--co)" stroke-opacity=".55" stroke-width="2" stroke-dasharray="5 4"/>';
  o+='<path d="'+path(R)+'" fill="none" stroke="url(#gl)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
- ends.push(["U.S.",R.at(-1)[1],"var(--ro)"]);
+ ends.push(["Gulf",R.at(-1)[1],"var(--ro)"]);
  const {hi,lo}=ext(R);
  o+='<circle cx="'+X(hi[0])+'" cy="'+Y(hi[1])+'" r="4.5" fill="var(--bg)" stroke="var(--red)" stroke-width="2"/><text x="'+Math.min(X(hi[0]),W-m.r-40)+'" y="'+(Y(hi[1])-10)+'" text-anchor="middle" style="fill:var(--red);font-weight:600">'+p3(hi[1])+'</text>';
  o+='<circle cx="'+X(lo[0])+'" cy="'+Y(lo[1])+'" r="4.5" fill="var(--bg)" stroke="var(--ok)" stroke-width="2"/><text x="'+Math.max(X(lo[0]),m.l+30)+'" y="'+(Y(lo[1])+20)+'" text-anchor="middle" style="fill:var(--ok);font-weight:600">'+p3(lo[1])+'</text>';
@@ -397,7 +396,7 @@ function move(e){
  let b=R[0],bd=1e9;for(const p of R){const d=Math.abs(X(p[0])-px);if(d<bd){bd=d;b=p}}
  const x=X(b[0]),y=Y(b[1]),cur=$("cur"),dot=$("dot");
  cur.setAttribute("x1",x);cur.setAttribute("x2",x);cur.setAttribute("opacity",1);dot.setAttribute("cx",x);dot.setAttribute("cy",y);dot.setAttribute("opacity",1);
- let h="<b>Week of "+fd(b[0],true)+"</b><br>U.S. regular "+p3(b[1])+" · "+usd2(b[1]*st.tank)+" a tank";
+ let h="<b>Week of "+fd(b[0],true)+"</b><br>Gulf Coast regular "+p3(b[1])+" · "+usd2(b[1]*st.tank)+" a tank";
  for(const k of KEYS){const q=D[k].length?at(D[k],b[0]):null;if(q&&q[0]===b[0]&&(st[k]||k==="G"))h+="<br>"+NAMES[k]+" "+p3(q[1])+" ("+sgc(q[1]-b[1])+")"}
  tip.innerHTML=h;tip.style.opacity=1;
  const tw=tip.offsetWidth;let left=x+14;if(left+tw>r.width-4)left=x-tw-14;tip.style.left=Math.max(4,left)+"px";tip.style.top=Math.max(4,y-tip.offsetHeight-12)+"px";
@@ -426,8 +425,8 @@ async function load(manual){
  try{
   const r=await fetch("data.json",{cache:"no-store",signal:AbortSignal.timeout(20000)});if(!r.ok)throw new Error("HTTP "+r.status);
   const j=await r.json(),prev=D.R.at(-1)[0];
-  if(!apply(unpack(j),"site"))throw new Error("bad data");
-  ls.set("gas-data",JSON.stringify(j));lastCheck=Date.now();
+  if(j.region!=="gulf"||!apply(unpack(j),"site"))throw new Error("bad data");
+  ls.set("gas-data2",JSON.stringify(j));lastCheck=Date.now();
   const nl=D.R.at(-1)[0];
   setStatus((nl>prev?"New prices: week of ":"Up to date: week of ")+fd(nl,true)+". Pulled from FRED "+when(j.fetchedAt)+".");
  }catch(e){setStatus("Couldn't reach the latest prices. Showing the week of "+fd(D.R.at(-1)[0],true)+".")}
@@ -435,13 +434,13 @@ async function load(manual){
 }
 $("refresh").onclick=()=>load(true);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-lastCheck>36e5)load()});
-{const saved=ls.get("gas-data");if(saved){try{apply(unpack(JSON.parse(saved)),"local")}catch(e){}}}
+{const saved=ls.get("gas-data2");if(saved){try{apply(unpack(JSON.parse(saved)),"local")}catch(e){}}}
 $("dl").hidden=false;
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 $("dl").onclick=async()=>{
  const s=startFor(st.range),rows=vis("R",s);
- const csv="week,us_regular,gulf_coast_regular,us_diesel,us_premium,us_midgrade\n"+rows.map(r=>[r[0],r[1],...KEYS.map(k=>{const q=D[k].length?at(D[k],r[0]):null;return q&&q[0]===r[0]?q[1]:""})].join(",")).join("\n");
- const f=new File([csv],"us-gas-prices-"+st.range+".csv",{type:"text/csv"});
+ const csv="week,gulf_coast_regular,us_regular,gulf_coast_diesel,gulf_coast_premium,gulf_coast_midgrade\n"+rows.map(r=>[r[0],r[1],...KEYS.map(k=>{const q=D[k].length?at(D[k],r[0]):null;return q&&q[0]===r[0]?q[1]:""})].join(",")).join("\n");
+ const f=new File([csv],"gulf-coast-gas-prices-"+st.range+".csv",{type:"text/csv"});
  if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}return}
  const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);
 };
@@ -449,10 +448,10 @@ $("dl").onclick=async()=>{
 /* ---------- tools ---------- */
 var READY=false;
 function tools(){if(!READY)return;try{syncDefaults();tripCalc();budgetCalc();evCalc();statsCalc()}catch(e){console.error(e)}}
-const TS=(()=>{try{return JSON.parse(ls.get("gas-tools")||"{}")||{}}catch(e){return {}}})();
-const saveTS=()=>ls.set("gas-tools",JSON.stringify(TS));
+const TS=(()=>{try{return JSON.parse(ls.get("gas-tools2")||"{}")||{}}catch(e){return {}}})();
+const saveTS=()=>ls.set("gas-tools2",JSON.stringify(TS));
 const today=k=>{const q=latest(k||"R");return q?+q[1].toFixed(3):+D.R.at(-1)[1].toFixed(3)};
-const DEF={tMiles:250,tMpg:28,tBasis:"R",tPrice:null,tPpl:1,tRound:true,bBasis:"G",eMiles:12000,eMpg:28,ePrice:null,eEff:3.5,eKwh:12,eHome:85,ePub:45,eLoss:10};
+const DEF={tMiles:250,tMpg:28,tBasis:"R",tPrice:null,tPpl:1,tRound:true,bBasis:"N",eMiles:12000,eMpg:28,ePrice:null,eEff:3.5,eKwh:12,eHome:85,ePub:45,eLoss:10};
 const nv=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0};
 const VEH=(()=>{try{const v=JSON.parse(ls.get("gas-veh")||"null");if(Array.isArray(v)&&v.length===3)return v}catch(e){}return [{n:"Daily driver",mpg:28,mi:1000,f:"R"},{n:"Second car",mpg:22,mi:600,f:"R"},{n:"Truck",mpg:18,mi:0,f:"DS"}]})();
 const saveVEH=()=>ls.set("gas-veh",JSON.stringify(VEH));
@@ -461,7 +460,7 @@ for(const k in DEF){const el=$(k);let v=k in TS?TS[k]:DEF[k];if(v===null)v=today
 function syncDefaults(){
  if(!("tPrice" in TS)){const k=$("tBasis").value;$("tPrice").value=(D[k]&&D[k].length?today(k):today()).toFixed(3)}
  if(!("ePrice" in TS))$("ePrice").value=today().toFixed(3);
- for(const k of ["P","DS"]){const o=$("tBasis").querySelector('option[value="'+k+'"]');o.disabled=!D[k].length;o.textContent=NAMES[k]==="Premium"?"National premium"+(D.P.length?"":" (refresh to load)"):"National diesel"}
+ for(const k of ["P","DS"]){const o=$("tBasis").querySelector('option[value="'+k+'"]');o.disabled=!D[k].length;o.textContent=NAMES[k]==="Premium"?"Gulf Coast premium"+(D.P.length?"":" (connect to load)"):"Gulf Coast diesel"+(D.DS.length?"":" (connect to load)")}
 }
 const TABS=[...document.querySelectorAll("#tools [role=tab]")];
 function showTab(t){TABS.forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));document.querySelectorAll("#tools .tp").forEach(p=>{p.hidden=p.dataset.p!==t});ls.set("gas-tool",t)}
@@ -479,7 +478,7 @@ function tripCalc(){
   ["Fill-ups on a "+st.tank+"-gal tank",(gal/st.tank).toFixed(1)],
   ["At the "+st.range+" high ("+fd(hi[0])+")",usd2(gal*(hi[1]+adj))],
   ["At the "+st.range+" low ("+fd(lo[0])+")",usd2(gal*(lo[1]+adj))],
-  ["Every 5 MPG better saves",usd2(cost-mi/(mpg+5)*pr),"down"]])+'</div><p class="note">The high and low use this week’s gap between your chosen fuel and national regular.</p>';
+  ["Every 5 MPG better saves",usd2(cost-mi/(mpg+5)*pr),"down"]])+'</div><p class="note">The high and low use this week’s gap between your chosen fuel and Gulf Coast regular.</p>';
 }
 function vehRow(v,i){return '<div class="veh"><div><label for="vn'+i+'">Vehicle</label><input type="text" id="vn'+i+'" data-i="'+i+'" data-f="n" value="'+esc(v.n)+'" maxlength="24"></div><div><label for="vm'+i+'">MPG</label><input type="number" id="vm'+i+'" data-i="'+i+'" data-f="mpg" min="1" step="0.5" value="'+v.mpg+'"></div><div><label for="vi'+i+'">Miles/mo</label><input type="number" id="vi'+i+'" data-i="'+i+'" data-f="mi" min="0" step="50" value="'+v.mi+'"></div><div><label for="vf'+i+'">Fuel</label><select id="vf'+i+'" data-i="'+i+'" data-f="f">'+[["R","Regular"],["M","Midgrade"],["P","Premium"],["DS","Diesel"]].map(o=>'<option value="'+o[0]+'"'+(o[0]===v.f?" selected":"")+'>'+o[1]+'</option>').join("")+'</select></div></div>'}
 $("vehs").innerHTML=VEH.map(vehRow).join("");
@@ -500,7 +499,7 @@ function budgetCalc(){
   yr?["Same driving at prices a year ago",usd(yc(yr[0]))+" ("+(tot-yc(yr[0])>=0?"+":"−")+usd(Math.abs(tot-yc(yr[0])))+")",tot>yc(yr[0])?"up":"down"]:null,
   ["At the "+st.range+" peak ("+fd(hi[0])+")",usd(yc(hi[0]))],
   ["At the "+st.range+" low ("+fd(lo[0])+")",usd(yc(lo[0]))],
-  ["Each 10¢ per gallon","≈ "+usd(gal*.1)+"/yr"]])+'</div><p class="note">'+($("bBasis").value==="G"?"Gulf Coast mode shifts every fuel by this week’s regular-gas gap between the Gulf Coast and the nation. ":"")+(missing?"Midgrade and premium use a typical spread over regular until the full data loads. ":"")+'</p>';
+  ["Each 10¢ per gallon","≈ "+usd(gal*.1)+"/yr"]])+'</div><p class="note">'+($("bBasis").value==="G"?"National mode shifts every fuel by this week’s regular-gas gap between the nation and the Gulf Coast. ":"")+(missing?"Fuels that haven’t loaded use a typical spread over regular until the full data loads. ":"")+'</p>';
 }
 function evCalc(){
  const mi=Math.max(0,nv("eMiles")),mpg=Math.max(1,nv("eMpg")),gp=nv("ePrice"),eff=Math.max(.1,nv("eEff")),home=Math.min(100,Math.max(0,nv("eHome")))/100,loss=Math.min(40,Math.max(0,nv("eLoss")))/100;
@@ -536,7 +535,7 @@ function statsCalc(){
  $("mon").innerHTML=md.map((d,i)=>'<div title="'+MO[i]+": "+pctS(d)+'"><span style="font-variant-numeric:tabular-nums;font-size:11px">'+(Math.abs(d)>=.05?pctS(d).replace(".0",""):"0%")+'</span><i style="height:'+(Math.abs(d)/mx*80+2)+'%;background:'+(d>=0?"var(--ro)":"var(--co)")+(i===cm?";outline:2px solid var(--ink);outline-offset:1px":"")+'"></i>'+MO[i][0]+'</div>').join("");
  $("mNote").textContent=yrs?"Based on "+yrs+" full year"+(yrs>1?"s":"")+" of loaded history"+(yrs<5?". Connect to load decades of data for a steadier pattern.":". Outlined bar is this month.")+" Rose bars run above that year’s average, blue below.":"Connect to load enough history for a seasonal pattern.";
  const last=a.slice(-14).reverse();
- const hd=["Week of","U.S. regular","Change"].concat(D.G.length?["Gulf Coast"]:[]).concat(D.DS.length?["Diesel"]:[]).concat(["Tank ("+st.tank+" gal)"]);
+ const hd=["Week of","Gulf Coast","Change"].concat(D.G.length?["National"]:[]).concat(D.DS.length?["Diesel"]:[]).concat(["Tank ("+st.tank+" gal)"]);
  $("sTable").innerHTML='<table class="t"><thead><tr>'+hd.map(x=>"<th>"+x+"</th>").join("")+'</tr></thead><tbody>'+last.map(r=>{const i=a.indexOf(r),pv=i>0?a[i-1][1]:null,g=D.G.length?at(D.G,r[0]):null,d=D.DS.length?at(D.DS,r[0]):null;
   return "<tr><td>"+fd(r[0],true)+"</td><td>"+p3(r[1])+'</td><td class="'+(pv===null?"":r[1]>pv?"up":"down")+'">'+(pv===null?"–":sgc(r[1]-pv))+"</td>"+(D.G.length?"<td>"+(g&&g[0]===r[0]?p3(g[1]):"–")+"</td>":"")+(D.DS.length?"<td>"+(d&&d[0]===r[0]?p3(d[1]):"–")+"</td>":"")+"<td>"+usd2(r[1]*st.tank)+"</td></tr>"}).join("")+"</tbody></table>";
 }
